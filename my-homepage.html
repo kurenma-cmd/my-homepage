@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Home</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg: #F5F6FA;
+      --card: #FFFFFF;
+      --text: #1E1E2E;
+      --sub: #6B7280;
+      --border: #E8EAF0;
+      --accent: #4F6BF6;
+      --accent-light: #EEF1FF;
+      --green: #10B981;
+      --red: #EF4444;
+      --orange: #F59E0B;
+      --shadow: 0 2px 16px rgba(0,0,0,0.05);
+      --shadow-hover: 0 8px 32px rgba(79,107,246,0.12);
+      --radius: 16px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ─── 상단 히어로 ─── */
+    .hero {
+      background: linear-gradient(135deg, #4F6BF6 0%, #7B5CF5 50%, #A78BFA 100%);
+      padding: 48px 20px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: '';
+      position: absolute; bottom: -2px; left: 0; right: 0; height: 60px;
+      background: var(--bg);
+      border-radius: 40px 40px 0 0;
+    }
+    .hero-decoration {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      overflow: hidden; pointer-events: none;
+    }
+    .hero-decoration span {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.06);
+    }
+    .hero-decoration span:nth-child(1) { width: 300px; height: 300px; top: -80px; right: -60px; }
+    .hero-decoration span:nth-child(2) { width: 200px; height: 200px; bottom: -40px; left: -40px; }
+    .hero-decoration span:nth-child(3) { width: 120px; height: 120px; top: 30%; left: 15%; }
+
+    .greeting {
+      font-size: 1.5rem; font-weight: 500; color: rgba(255,255,255,0.85);
+      position: relative; z-index: 1;
+    }
+    .clock {
+      font-family: 'Inter', monospace;
+      font-size: 4.5rem; font-weight: 700; color: #fff;
+      letter-spacing: 2px; margin: 8px 0 4px;
+      position: relative; z-index: 1;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    }
+    .date-text {
+      font-size: 1.05rem; color: rgba(255,255,255,0.7);
+      position: relative; z-index: 1;
+    }
+
+    /* ─── 컨테이너 ─── */
+    .container {
+      max-width: 1120px; margin: -36px auto 0; padding: 0 20px 60px;
+      position: relative; z-index: 2;
+    }
+
+    /* ─── 검색바 ─── */
+    .search-wrapper {
+      margin-bottom: 28px;
+    }
+    .search-box {
+      display: flex; align-items: center;
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 50px;
+      padding: 6px 6px 6px 24px;
+      box-shadow: var(--shadow);
+      transition: border .3s, box-shadow .3s;
+    }
+    .search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--shadow-hover);
+    }
+    .search-box i.search-icon {
+      color: #B0B5C3; font-size: 1rem; margin-right: 12px;
+    }
+    .search-box input {
+      flex: 1; border: none; outline: none;
+      font-size: 1rem; font-family: inherit; color: var(--text);
+      background: transparent;
+    }
+    .search-box input::placeholder { color: #B0B5C3; }
+    .search-box button {
+      width: 44px; height: 44px; border-radius: 50%;
+      background: var(--accent); border: none; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform .2s, background .2s;
+    }
+    .search-box button:hover { background: #3B55E6; transform: scale(1.06); }
+    .search-box button i { color: #fff; font-size: .95rem; }
+
+    /* 검색 엔진 선택 */
+    .search-engines {
+      display: flex; justify-content: center; gap: 16px; margin-top: 12px;
+    }
+    .engine-btn {
+      padding: 5px 14px; border-radius: 20px; border: 1.5px solid var(--border);
+      background: var(--card); font-size: .8rem; color: var(--sub);
+      cursor: pointer; font-family: inherit; transition: all .2s;
+    }
+    .engine-btn.active {
+      border-color: var(--accent); color: var(--accent);
+      background: var(--accent-light); font-weight: 500;
+    }
+    .engine-btn:hover { border-color: var(--accent); }
+
+    /* ─── 그리드 ─── */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+    @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+    /* ─── 카드 ─── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow);
+      transition: transform .25s, box-shadow .25s;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+    .card-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 20px; padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .95rem;
+    }
+    .card-title {
+      font-size: .9rem; font-weight: 600; color: var(--text);
+    }
+    .card-subtitle {
+      font-size: .72rem; color: var(--sub);
+    }
+
+    /* ─── 날씨 카드 ─── */
+    .weather-body {
+      display: flex; align-items: center; gap: 20px;
+    }
+    .weather-icon-big { font-size: 3.2rem; }
+    .weather-temp {
+      font-family: 'Inter'; font-size: 2.8rem; font-weight: 700; color: var(--text);
+    }
+    .weather-desc {
+      font-size: .95rem; color: var(--sub); margin-top: 2px;
+    }
+    .weather-details {
+      display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px;
+      padding-top: 14px; border-top: 1px solid var(--border);
+    }
+    .weather-tag {
+      display: flex; align-items: center; gap: 6px;
+      font-size: .82rem; color: var(--sub);
+      background: #F8F9FC; padding: 6px 12px; border-radius: 8px;
+    }
+
+    /* ─── 주식 뉴스 ─── */
+    .news-list { list-style: none; }
+    .news-item {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+      transition: padding-left .2s;
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-item:hover { padding-left: 8px; }
+    .news-item a {
+      text-decoration: none; color: var(--text); font-size: .92rem;
+      font-weight: 400; line-height: 1.55; display: block;
+      transition: color .2s;
+    }
+    .news-item a:hover { color: var(--accent); }
+    .news-meta {
+      display: flex; align-items: center; gap: 8px;
+      font-size: .73rem; color: var(--sub); margin-top: 4px;
+    }
+    .news-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px;
+      font-size: .68rem; font-weight: 500;
+      background: #FEF3C7; color: #92400E;
+    }
+
+    /* ─── 즐겨찾기 ─── */
+    .bookmarks-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    }
+    @media (max-width: 768px) { .bookmarks-grid { grid-template-columns: repeat(3, 1fr); } }
+    .bm-item {
+      text-decoration: none; text-align: center; padding: 16px 8px;
+      border-radius: 14px; background: #F8F9FC; border: 1px solid transparent;
+      transition: all .25s;
+    }
+    .bm-item:hover {
+      background: var(--accent-light); border-color: rgba(79,107,246,0.2);
+      transform: translateY(-2px);
+    }
+    .bm-icon {
+      width: 42px; height: 42px; border-radius: 12px; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; color: #fff; font-weight: 700;
+    }
+    .bm-label { font-size: .78rem; color: var(--sub); font-weight: 500; }
+
+    /* ─── 할 일 ─── */
+    .todo-input-row {
+      display: flex; gap: 8px; margin-bottom: 16px;
+    }
+    .todo-input-row input {
+      flex: 1; padding: 10px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: #F8F9FC;
+      font-size: .9rem; font-family: inherit; color: var(--text);
+      outline: none; transition: border .2s;
+    }
+    .todo-input-row input:focus { border-color: var(--accent); }
+    .todo-input-row button {
+      padding: 10px 18px; border-radius: 10px; border: none;
+      background: var(--accent); color: #fff; font-family: inherit;
+      font-size: .88rem; font-weight: 500; cursor: pointer;
+      transition: background .2s;
+    }
+    .todo-input-row button:hover { background: #3B55E6; }
+    .todo-list { list-style: none; }
+    .todo-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 0; border-bottom: 1px solid var(--border);
+    }
+    .todo-item:last-child { border-bottom: none; }
+    .todo-item input[type="checkbox"] {
+      width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;
+    }
+    .todo-text { flex: 1; font-size: .9rem; }
+    .todo-text.done { text-decoration: line-through; color: #C4C8D4; }
+    .todo-delete {
+      background: none; border: none; color: #D1D5DB; cursor: pointer;
+      font-size: .85rem; transition: color .2s; padding: 4px;
+    }
+    .todo-delete:hover { color: var(--red); }
+    .todo-empty {
+      text-align: center; padding: 20px; color: #C4C8D4; font-size: .88rem;
+    }
+
+    /* ─── 시세 카드 ─── */
+    .market-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .market-item {
+      padding: 14px; border-radius: 12px; background: #F8F9FC;
+    }
+    .market-label { font-size: .75rem; color: var(--sub); margin-bottom: 4px; }
+    .market-value { font-family: 'Inter'; font-size: 1.15rem; font-weight: 700; }
+    .market-change { font-size: .78rem; font-weight: 500; margin-top: 2px; }
+    .up { color: var(--red); }
+    .down { color: #2563EB; }
+
+    /* ─── 명언 ─── */
+    .quote-card {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, #EEF1FF 0%, #FFF7ED 100%);
+      border: 1px solid #E0E5F6;
+      text-align: center;
+    }
+    .quote-text {
+      font-size: 1.08rem; color: #374151; line-height: 1.8;
+      font-style: italic;
+    }
+    .quote-author {
+      font-size: .82rem; color: var(--sub); margin-top: 8px; font-weight: 500;
+    }
+
+    /* ─── 설정 ─── */
+    .settings-float {
+      position: fixed; bottom: 24px; right: 24px;
+      width: 50px; height: 50px; border-radius: 50%;
+      background: var(--card); border: 1px solid var(--border);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: transform .3s;
+      z-index: 50;
+    }
+    .settings-float:hover { transform: rotate(90deg); }
+    .settings-float i { color: var(--sub); font-size: 1.1rem; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,0.3); backdrop-filter: blur(4px);
+      z-index: 100; align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--card); border-radius: 20px; padding: 32px;
+      width: 420px; max-width: 92vw; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+    }
+    .modal h3 { font-size: 1.15rem; margin-bottom: 20px; }
+    .modal label {
+      display: block; font-size: .82rem; color: var(--sub);
+      margin-bottom: 6px; font-weight: 500;
+    }
+    .modal input[type="text"] {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1.5px solid var(--border); font-family: inherit;
+      font-size: .92rem; color: var(--text); margin-bottom: 16px;
+      outline: none; transition: border .2s;
+    }
+    .modal input[type="text"]:focus { border-color: var(--accent); }
+    .modal .btn-row { display: flex; gap: 10px; justify-content: flex-end; }
+    .modal button {
+      padding: 10px 22px; border-radius: 10px; border: none;
+      font-family: inherit; font-size: .9rem; cursor: pointer;
+    }
+    .modal .btn-save { background: var(--accent); color: #fff; font-weight: 500; }
+    .modal .btn-save:hover { background: #3B55E6; }
+    .modal .btn-cancel { background: #F3F4F6; color: var(--sub); }
+
+    .loading-text { color: #B0B5C3; font-size: .88rem; text-align: center; padding: 20px; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ 히어로 ═══ -->
+  <div class="hero">
+    <div class="hero-decoration">
+      <span></span><span></span><span></span>
+    </div>
+    <div class="greeting" id="greeting">안녕하세요 👋</div>
+    <div class="clock" id="clock">--:--</div>
+    <div class="date-text" id="dateText"></div>
+  </div>
+
+  <!-- ═══ 메인 ═══ -->
+  <div class="container">
+
+    <!-- 검색바 -->
+    <div class="search-wrapper">
+      <form class="search-box" id="searchForm">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="searchInput" placeholder="검색어를 입력하거나 URL을 입력하세요…" autofocus>
+        <button type="submit"><i class="fa-solid fa-arrow-right"></i></button>
+      </form>
+      <div class="search-engines">
+        <button class="engine-btn active" data-engine="google">Google</button>
+        <button class="engine-btn" data-engine="naver">Naver</button>
+        <button class="engine-btn" data-engine="daum">Daum</button>
+        <button class="engine-btn" data-engine="youtube">YouTube</button>
+      </div>
+    </div>
+
+    <!-- 카드 그리드 -->
+    <div class="grid">
+
+      <!-- 날씨 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#EEF1FF;color:var(--accent);">
+            <i class="fa-solid fa-cloud-sun"></i>
+          </div>
+          <div>
+            <div class="card-title">오늘의 날씨</div>
+            <div class="card-subtitle">현재 위치 기반</div>
+          </div>
+        </div>
+        <div id="weatherContent">
+          <p class="loading-text">📍 위치를 확인하는 중…</p>
+        </div>
+      </div>
+
+      <!-- 시세 요약 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#FEF3C7;color:#D97706;">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div>
+            <div class="card-title">주요 시세</div>
+            <div class="card-subtitle">데모 데이터 · 설정에서 갱신</div>
+          </div>
+        </div>
+        <div class="market-grid" id="marketGrid">
+          <div class="market-item">
+            <div class="market-label">코스피</div>
+            <div class="market-value">2,648.32</div>
+            <div class="market-change up">▲ 18.45 (+0.70%)</div>
+          </div>
+          <div class="market-item">
+            <div class="market-label">코스닥</div>
+            <div class="market-value">873.51</div>
+            <div class="market-change down">▼ 5.21 (-0.59%)</div>
+          </div>
+          <div class="market-item">
+            <div class="market-label">원/달러</div>
+            <div class="market-value">1,372.50</div>
+            <div class="market-change up">▲ 4.30</div>
+          </div>
+          <div class="market-item">
+            <div class="market-label">비트코인</div>
+            <div class="market-value">$84,230</div>
+            <div class="market-change up">▲ 1.24%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 주식 뉴스 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#FEE2E2;color:var(--red);">
+            <i class="fa-solid fa-newspaper"></i>
+          </div>
+          <div>
+            <div class="card-title">주식 · 증권 뉴스</div>
+            <div class="card-subtitle">실시간 경제 뉴스</div>
+          </div>
+        </div>
+        <ul class="news-list" id="newsList">
+          <li class="loading-text">🔄 뉴스를 불러오는 중…</li>
+        </ul>
+      </div>
+
+      <!-- 즐겨찾기 -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-icon" style="background:#ECFDF5;color:var(--green);">
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <div>
+            <div class="card-title">즐겨찾기</div>
+            <div class="card-subtitle">자주 방문하는 사이트</div>
+          </div>
+        </div>
+        <div class="bookmarks-grid">
+          <a class="bm-item" href="https://mail.google.com" target="_blank">
+            <div class="bm-icon" style="background:#EA4335;">✉</div>
+            <div class="bm-label">Gmail</div>
+          </a>
+          <a class="bm-item" href="https://youtube.com" target="_blank">
+            <div class="bm-icon" style="background:#FF0000;">▶</div>
+            <div class="bm-label">YouTube</div>
+          </a>
+          <a class="bm-item" href="https://finance.naver.com" target="_blank">
+            <div class="bm-icon" style="background:#03C75A;">📈</div>
+            <div class="bm-label">네이버증권</div>
+          </a>
+          <a class="bm-item" href="https://github.com" target="_blank">
+            <div class="bm-icon" style="background:#24292F;">⌨</div>
+            <div class="bm-label">GitHub</div>
+          </a>
+          <a class="bm-item" href="https://notion.so" target="_blank">
+            <div class="bm-icon" style="background:#191919;">N</div>
+            <div class="bm-label">Notion</div>
+          </a>
+          <a class="bm-item" href="https://calendar.google.com" target="_blank">
+            <div class="bm-icon" style="background:#4285F4;">📅</div>
+            <div class="bm-label">캘린더</div>
+          </a>
+          <a class="bm-item" href="https://translate.google.com" target="_blank">
+            <div class="bm-icon" style="background:#5F6368;">🌐</div>
+            <div class="bm-label">번역</div>
+          </a>
+          <a class="bm-item" href="https://map.naver.com" target="_blank">
+            <div class="bm-icon" style="background:#03C75A;">🗺</div>
+            <div class="bm-label">지도</div>
+          </a>
+        </div>
+      </div>
+
+      <!-- 할 일 -->
+      <div class="card" style="grid-column: 1 / -1;">
+        <div class="card-header">
+          <div class="card-icon" style="background:#F3E8FF;color:#8B5CF6;">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <div class="card-title">오늘의 할 일</div>
+            <div class="card-subtitle">브라우저에 자동 저장됩니다</div>
+          </div>
+        </div>
+        <div class="todo-input-row">
+          <input type="text" id="todoInput" placeholder="할 일을 입력하세요…">
+          <button onclick="addTodo()">
+            <i class="fa-solid fa-plus" style="margin-right:4px;"></i> 추가
+          </button>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+      </div>
+
+      <!-- 명언 -->
+      <div class="card quote-card">
+        <div style="font-size:1.6rem;margin-bottom:10px;">💡</div>
+        <p class="quote-text" id="quoteText"></p>
+        <p class="quote-author" id="quoteAuthor"></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 설정 버튼 -->
+  <div class="settings-float" onclick="openSettings()">
+    <i class="fa-solid fa-gear"></i>
+  </div>
+
+  <!-- 설정 모달 -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <h3>⚙️ 설정</h3>
+      <label>이름 (인사말에 사용됩니다)</label>
+      <input type="text" id="settingName" placeholder="홍길동">
+      <label>OpenWeatherMap API Key <a href="https://openweathermap.org/api" target="_blank" style="color:var(--accent);text-decoration:none;">(무료 발급)</a></label>
+      <input type="text" id="settingApiKey" placeholder="API 키를 입력하면 실시간 날씨를 볼 수 있어요">
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="closeSettings()">취소</button>
+        <button class="btn-save" onclick="saveSettings()">저장</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ═══════════════════════════════════
+// 시계 & 인사
+// ═══════════════════════════════════
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, '0');
+  const m = String(now.getMinutes()).padStart(2, '0');
+  const s = String(now.getSeconds()).padStart(2, '0');
+  document.getElementById('clock').textContent = h + ':' + m + ':' + s;
+
+  const days = ['일','월','화','수','목','금','토'];
+  document.getElementById('dateText').textContent =
+    now.getFullYear() + '년 ' + (now.getMonth()+1) + '월 ' + now.getDate() + '일 (' + days[now.getDay()] + ')';
+
+  const hour = now.getHours();
+  const name = localStorage.getItem('userName') || '';
+  const suffix = name ? ' ' + name + '님' : '';
+  let greet;
+  if (hour < 6) greet = '편안한 밤 되세요';
+  else if (hour < 12) greet = '좋은 아침이에요';
+  else if (hour < 18) greet = '활기찬 오후예요';
+  else greet = '좋은 저녁이에요';
+  document.getElementById('greeting').textContent = greet + suffix + ' 👋';
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ═══════════════════════════════════
+// 검색
+// ═══════════════════════════════════
+let currentEngine = 'google';
+const engineUrls = {
+  google: 'https://www.google.com/search?q=',
+  naver: 'https://search.naver.com/search.naver?query=',
+  daum: 'https://search.daum.net/search?q=',
+  youtube: 'https://www.youtube.com/results?search_query='
+};
+
+document.querySelectorAll('.engine-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.engine-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    currentEngine = this.dataset.engine;
+    const placeholders = {
+      google: '검색어를 입력하거나 URL을 입력하세요…',
+      naver: 'Naver에서 검색…',
+      daum: 'Daum에서 검색…',
+      youtube: 'YouTube에서 검색…'
+    };
+    document.getElementById('searchInput').placeholder = placeholders[currentEngine];
+  });
+});
+
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const q = document.getElementById('searchInput').value.trim();
+  if (!q) return;
+  if (/^(https?:\/\/|www\.)/.test(q)) {
+    window.open(q.startsWith('http') ? q : 'https://' + q, '_blank');
+  } else {
+    window.open(engineUrls[currentEngine] + encodeURIComponent(q), '_blank');
+  }
+});
+
+// ═══════════════════════════════════
+// 날씨
+// ═══════════════════════════════════
+const weatherIcons = {
+  'Clear':'☀️','Clouds':'☁️','Rain':'🌧️','Drizzle':'🌦️',
+  'Thunderstorm':'⛈️','Snow':'❄️','Mist':'🌫️','Fog':'🌫️','Haze':'🌫️'
+};
+
+function loadWeather() {
+  const apiKey = localStorage.getItem('weatherApiKey');
+  if (!apiKey) { showDemoWeather(); return; }
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(
+      pos => fetchWeather(pos.coords.latitude, pos.coords.longitude, apiKey),
+      () => fetchWeather(37.5665, 126.9780, apiKey)
+    );
+  } else { fetchWeather(37.5665, 126.9780, apiKey); }
+}
+
+function fetchWeather(lat, lon, key) {
+  fetch('https://api.openweathermap.org/data/2.5/weather?lat='+lat+'&lon='+lon+'&appid='+key+'&units=metric&lang=kr')
+    .then(r => r.json()).then(data => {
+      if (data.cod !== 200) { showDemoWeather(); return; }
+      renderWeather(data.name, Math.round(data.main.temp), data.weather[0].description,
+        weatherIcons[data.weather[0].main]||'🌡️', data.main.humidity, data.wind.speed, Math.round(data.main.feels_like));
+    }).catch(() => showDemoWeather());
+}
+
+function renderWeather(city, temp, desc, icon, humidity, wind, feels) {
+  document.getElementById('weatherContent').innerHTML =
+    '<div class="weather-body">' +
+      '<span class="weather-icon-big">' + icon + '</span>' +
+      '<div><div class="weather-temp">' + temp + '°C</div>' +
+      '<div class="weather-desc">' + city + ' · ' + desc + '</div></div>' +
+    '</div>' +
+    '<div class="weather-details">' +
+      '<span class="weather-tag">💧 습도 ' + humidity + '%</span>' +
+      '<span class="weather-tag">💨 바람 ' + wind + 'm/s</span>' +
+      '<span class="weather-tag">🌡️ 체감 ' + feels + '°C</span>' +
+    '</div>';
+}
+
+function showDemoWeather() {
+  renderWeather('서울', 18, '대체로 맑음', '🌤️', 42, 3.1, 16);
+  document.getElementById('weatherContent').innerHTML +=
+    '<p style="font-size:.73rem;color:#B0B5C3;margin-top:12px;">' +
+    '⚙️ 설정에서 API 키를 입력하면 실시간 날씨를 볼 수 있어요</p>';
+}
+loadWeather();
+
+// ═══════════════════════════════════
+// 주식 뉴스 (RSS via rss2json)
+// ═══════════════════════════════════
+function loadStockNews() {
+  const feeds = [
+    { url: 'https://news.google.com/rss/search?q=주식+OR+증권+OR+코스피+OR+코스닥&hl=ko&gl=KR&ceid=KR:ko', label: '구글 뉴스' },
+  ];
+
+  const apiUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feeds[0].url);
+
+  fetch(apiUrl)
+    .then(r => r.json())
+    .then(data => {
+      const list = document.getElementById('newsList');
+      list.innerHTML = '';
+      if (data.status !== 'ok' || !data.items || data.items.length === 0) {
+        showDemoStockNews(); return;
+      }
+      data.items.slice(0, 7).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'news-item';
+        const d = new Date(item.pubDate);
+        const timeStr = d.toLocaleDateString('ko') + ' ' + d.toLocaleTimeString('ko', {hour:'2-digit', minute:'2-digit'});
+        li.innerHTML =
+          '<a href="' + item.link + '" target="_blank">' + item.title.replace(/<[^>]*>/g,'') + '</a>' +
+          '<div class="news-meta">' +
+            '<span class="news-badge">증권</span>' +
+            '<span>' + (item.author || '구글 뉴스') + '</span>' +
+            '<span>· ' + timeStr + '</span>' +
+          '</div>';
+        list.appendChild(li);
+      });
+    })
+    .catch(() => showDemoStockNews());
+}
+
+function showDemoStockNews() {
+  const demos = [
+    { t: '코스피, 외국인 매수세에 2,650선 회복…반도체 강세', s: '한국경제' },
+    { t: '美 연준 금리 동결 시사…글로벌 증시 일제히 반등', s: '매일경제' },
+    { t: '삼성전자, AI 반도체 수주 급증…주가 5% 급등', s: '조선비즈' },
+    { t: '개인투자자 순매수 상위 종목…2차전지 관련주 주목', s: '머니투데이' },
+    { t: '원/달러 환율 1,370원대 안착…수출주에 호재', s: '서울경제' },
+    { t: '증권가 리포트: 하반기 유망 섹터 TOP 5', s: '한국투자증권' },
+  ];
+  const list = document.getElementById('newsList');
+  list.innerHTML = '';
+  demos.forEach(n => {
+    const li = document.createElement('li');
+    li.className = 'news-item';
+    li.innerHTML =
+      '<a href="https://finance.naver.com" target="_blank">' + n.t + '</a>' +
+      '<div class="news-meta"><span class="news-badge">증권</span><span>' + n.s + '</span></div>';
+    list.appendChild(li);
+  });
+}
+loadStockNews();
+
+// ═══════════════════════════════════
+// 할 일
+// ═══════════════════════════════════
+function getTodos() { return JSON.parse(localStorage.getItem('todos') || '[]'); }
+function saveTodos(t) { localStorage.setItem('todos', JSON.stringify(t)); }
+
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  const todos = getTodos();
+  list.innerHTML = '';
+  if (!todos.length) {
+    list.innerHTML = '<li class="todo-empty">오늘의 할 일을 추가해보세요 ✨</li>';
+    return;
+  }
+  todos.forEach((t, i) => {
+    const li = document.createElement('li');
+    li.className = 'todo-item';
+    li.innerHTML =
+      '<input type="checkbox" ' + (t.done?'checked':'') + ' onchange="toggleTodo(' + i + ')">' +
+      '<span class="todo-text ' + (t.done?'done':'') + '">' + t.text + '</span>' +
+      '<button class="todo-delete" onclick="deleteTodo(' + i + ')"><i class="fa-solid fa-xmark"></i></button>';
+    list.appendChild(li);
+  });
+}
+
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const todos = getTodos();
+  todos.push({ text, done: false });
+  saveTodos(todos);
+  input.value = '';
+  renderTodos();
+}
+
+function toggleTodo(i) {
+  const todos = getTodos();
+  todos[i].done = !todos[i].done;
+  saveTodos(todos);
+  renderTodos();
+}
+
+function deleteTodo(i) {
+  const todos = getTodos();
+  todos.splice(i, 1);
+  saveTodos(todos);
+  renderTodos();
+}
+
+document.getElementById('todoInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') addTodo();
+});
+renderTodos();
+
+// ═══════════════════════════════════
+// 명언
+// ═══════════════════════════════════
+const quotes = [
+  { t: "투자에서 가장 중요한 것은 자기 자신을 아는 것이다.", a: "워런 버핏" },
+  { t: "주식 시장은 인내심 없는 사람의 돈을 인내심 있는 사람에게 옮기는 장치다.", a: "워런 버핏" },
+  { t: "남들이 탐욕스러울 때 두려워하고, 남들이 두려워할 때 탐욕스러워라.", a: "워런 버핏" },
+  { t: "시장은 단기적으로 투표 기계이고, 장기적으로 저울이다.", a: "벤저민 그레이엄" },
+  { t: "위험은 자신이 무엇을 하고 있는지 모르는 데서 온다.", a: "워런 버핏" },
+  { t: "10년간 보유할 주식이 아니라면 10분도 보유하지 마라.", a: "워런 버핏" },
+  { t: "좋은 투자란 지루한 것이다.", a: "조지 소로스" },
+  { t: "시장은 당신이 지불할 수 없는 수업료를 청구하지 않는다.", a: "피터 린치" },
+  { t: "복리는 세계 8번째 불가사의다. 이해하는 자는 벌고, 모르는 자는 낸다.", a: "알베르트 아인슈타인" },
+  { t: "가장 좋은 투자는 자기 자신에 대한 투자다.", a: "워런 버핏" },
+];
+const q = quotes[new Date().getDate() % quotes.length];
+document.getElementById('quoteText').textContent = '"' + q.t + '"';
+document.getElementById('quoteAuthor').textContent = '— ' + q.a;
+
+// ═══════════════════════════════════
+// 설정
+// ═══════════════════════════════════
+function openSettings() {
+  document.getElementById('settingName').value = localStorage.getItem('userName') || '';
+  document.getElementById('settingApiKey').value = localStorage.getItem('weatherApiKey') || '';
+  document.getElementById('settingsModal').classList.add('active');
+}
+function closeSettings() {
+  document.getElementById('settingsModal').classList.remove('active');
+}
+function saveSettings() {
+  localStorage.setItem('userName', document.getElementById('settingName').value.trim());
+  localStorage.setItem('weatherApiKey', document.getElementById('settingApiKey').value.trim());
+  closeSettings();
+  updateClock();
+  loadWeather();
+}
+document.getElementById('settingsModal').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+</script>
+</body>
+</html>
